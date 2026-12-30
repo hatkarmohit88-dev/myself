@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mohit Hatkar</title>
+<meta name="description" content="Mohit Hatkar — Video editing software and AI tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+:root,
+:root[data-theme="dark"] {
+  --bg: #121316;
+  --bg-raised: #17181d;
+  --bg-sunken: #0b0c0e;
+  --ink: #f2f1ee;
+  --ink-strong: #ffffff;
+  --muted: rgba(242, 241, 238, 0.62);
+  --faint: rgba(242, 241, 238, 0.40);
+  --line: rgba(242, 241, 238, 0.14);
+  --line-strong: rgba(242, 241, 238, 0.38);
+  --accent: #e03131;
+  --accent-ink: #ff5c5c;
+  --invert-bg: #ffffff;
+  --invert-fg: #0b0b0c;
+  --snow-rgb: 242, 241, 238;
+  --nav-bg: rgba(18, 19, 22, 0.90);
+  --bar-bg: rgba(18, 19, 22, 0.72);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f1ee;
+  --bg-raised: #faf9f7;
+  --bg-sunken: #e7e6e1;
+  --ink: #101014;
+  --ink-strong: #000000;
+  --muted: rgba(16, 16, 20, 0.64);
+  --faint: rgba(16, 16, 20, 0.42);
+  --line: rgba(16, 16, 20, 0.15);
+  --line-strong: rgba(16, 16, 20, 0.38);
+  --accent: #d62828;
+  --accent-ink: #b01b1b;
+  --invert-bg: #101014;
+  --invert-fg: #f2f1ee;
+  --snow-rgb: 16, 16, 20;
+  --nav-bg: rgba(242, 241, 238, 0.90);
+  --bar-bg: rgba(242, 241, 238, 0.76);
+  color-scheme: light;
+}
+
+:root {
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --nav-h: 50px;
+  --bar-h: 38px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + var(--bar-h));
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Falling gutter particles canvas (strictly outside the 1280px column) */
+#gutterSnow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}
+
+/* Outer frame column */
+.frame {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin-inline: auto;
+  background-color: var(--bg);
+  border-inline: 1px solid var(--line);
+}
+
+/* Utility typography */
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.accent-ink {
+  color: var(--accent-ink);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Instant hover inversion */
+.invert-block {
+  transition: background-color 120ms linear, color 120ms linear, border-color 120ms linear;
+}
+
+.invert-block:hover {
+  background-color: var(--invert-bg);
+  color: var(--invert-fg);
+  border-color: transparent;
+}
+
+/* Crosshair ticks at section corners */
+.tick-host {
+  position: relative;
+}
+
+.tick {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tick::before,
+.tick::after {
+  content: "";
+  position: absolute;
+  background-color: var(--line-strong);
+}
+
+.tick::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.tick::after {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 1px;
+}
+
+.tick-tl { top: -6px; left: -6px; }
+.tick-tr { top: -6px; right: -6px; }
+
+/* FULL-WIDTH Top Navbar (unbounded by vertical frame rails) */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-inner {
+  width: 100%;
+  height: var(--nav-h);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 22px;
+  border-right: 1px solid var(--line);
+  transition: background-color 120ms linear;
+}
+
+.nav-brand:hover {
+  background-color: var(--bg-sunken);
+}
+
+.nav-logo {
+  width: 24px;
+  height: 24px;
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.nav-brand-text {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.nav-right {
+  display: flex;
+  align-items: stretch;
+}
+
+.nav-links {
+  display: flex;
+  align-items: stretch;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 22px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  transition: color 120ms linear, background-color 120ms linear;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--ink-strong);
+  background-color: var(--bg-sunken);
+}
+
+.nav-icon-btn {
+  width: var(--nav-h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 24px;
+  border-left: 1px solid var(--line);
+  background-color: var(--invert-bg);
+  color: var(--invert-fg);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 120ms linear;
+  white-space: nowrap;
+}
+
+.nav-cta:hover {
+  opacity: 0.86;
+}
+
+.menu-btn {
+  display: none;
+  width: var(--nav-h);
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.mobile-menu {
+  display: none;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  background-color: var(--bg);
+}
+
+.mobile-menu.open {
+  display: grid;
+  gap: 1px;
+  background-color: var(--line);
+}
+
+.mobile-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.mobile-menu a:hover {
+  background-color: var(--bg-sunken);
+}
+
+/* Sticky numbered section bar */
+.section-bar {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 30;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: 36px;
+  background-color: var(--bar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-bar-left {
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.section-bar-right {
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#top > .section-bar {
+  border-top: 0;
+}
+
+/* 01 / Hero — tight, clean, zero duplication */
+.hero {
+  padding: 68px 36px 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-title {
+  margin: 0;
+  max-width: 780px;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6.4vw, 4.85rem);
+  font-weight: 600;
+  line-height: 0.99;
+  letter-spacing: -0.04em;
+  color: var(--ink-strong);
+}
+
+.hero-lead {
+  margin: 20px 0 0;
+  max-width: 30rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.btn-row {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 22px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background-color: var(--invert-bg);
+  color: var(--invert-fg);
+  border: 1px solid var(--invert-bg);
+  transition: opacity 120ms linear;
+}
+
+.btn-primary:hover {
+  opacity: 0.86;
+}
+
+.btn-secondary {
+  background-color: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+/* Section headers — compact side-by-side split */
+.section-head {
+  padding: 44px 36px 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 32px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink-strong);
+}
+
+.section-sub {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Hairline grids */
+.grid-hairline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background-color: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Balanced 2-over-3 grid for 5 AI tools (no empty hole, no filler card) */
+.grid-5 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.grid-5 > li:nth-child(1),
+.grid-5 > li:nth-child(2) {
+  grid-column: span 3;
+}
+
+.grid-5 > li:nth-child(3),
+.grid-5 > li:nth-child(4),
+.grid-5 > li:nth-child(5) {
+  grid-column: span 2;
+}
+
+.cell {
+  position: relative;
+  background-color: var(--bg);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 162px;
+  transition: background-color 140ms linear;
+}
+
+.cell:hover {
+  background-color: var(--bg-raised);
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cell:hover::before {
+  transform: scaleX(1);
+}
+
+.cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cell-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  color: var(--faint);
+}
+
+.cell-tag.primary {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cell-num {
+  color: var(--faint);
+}
+
+.cell-body {
+  margin-top: 24px;
+}
+
+.cell-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink-strong);
+}
+
+.cell-desc {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Contact boxes: strictly 1 box = 1 thing */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background-color: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.contact-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 168px;
+  padding: 32px 36px;
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 140ms linear, color 140ms linear;
+}
+
+.contact-card:hover {
+  background-color: var(--invert-bg);
+  color: var(--invert-fg);
+}
+
+.contact-card:hover .faint,
+.contact-card:hover .muted,
+.contact-card:hover .contact-meta {
+  color: var(--invert-fg);
+  opacity: 0.72;
+}
+
+.contact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-bottom {
+  margin-top: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.contact-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.contact-meta {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.contact-arrow {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Minimal single-row footer (no duplicate info) */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  background-color: var(--bg);
+}
+
+.footer-inner {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 16px 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-inline: 1px solid var(--line);
+  color: var(--faint);
+}
+
+.footer-inner a:hover {
+  color: var(--ink-strong);
+}
+
+/* Reveal animation */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 380ms ease, transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.js .reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-5 > li:nth-child(1),
+  .grid-5 > li:nth-child(2),
+  .grid-5 > li:nth-child(3),
+  .grid-5 > li:nth-child(4) {
+    grid-column: span 1;
+  }
+
+  .grid-5 > li:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .nav-links,
+  .nav-cta {
+    display: none;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+  }
+
+  .nav-brand {
+    padding-inline: 16px;
+  }
+
+  .section-bar {
+    padding-inline: 22px;
+  }
+
+  .hero {
+    padding: 52px 22px 56px;
+  }
+
+  .section-head {
+    padding: 36px 22px 28px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cell,
+  .contact-card {
+    padding: 24px 22px;
+    min-height: 140px;
+  }
+
+  .grid-2,
+  .grid-5,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-5 > li:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .footer-inner {
+    padding: 14px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  #gutterSnow {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="gutterSnow" aria-hidden="true"></canvas>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top" aria-label="Mohit Hatkar — back to top">
+      <img class="nav-logo" src="./logo.png" width="24" height="24" alt="">
+      <span class="nav-brand-text">Mohit Hatkar</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link hud-label" href="#editing">Editing</a>
+        <a class="nav-link hud-label" href="#ai">AI Tools</a>
+      </nav>
+
+      <button class="nav-icon-btn invert-block" id="themeToggle" type="button" aria-label="Switch theme" title="Toggle light/dark theme">
+        <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" style="display:none">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>
+        </svg>
+      </button>
+
+      <a class="nav-cta" href="#contact">Contact</a>
+
+      <button class="menu-btn invert-block" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+    <a class="hud-label" href="#editing"><span>02 / Editing</span><span>↓</span></a>
+    <a class="hud-label" href="#ai"><span>03 / AI Tools</span><span>↓</span></a>
+    <a class="hud-label" href="#contact"><span>04 / Contact</span><span>↓</span></a>
+  </nav>
+</header>
+
+<main class="frame" id="top">
+
+  <!-- 01 / HERO -->
+  <section class="tick-host" aria-label="Introduction">
+    <div class="section-bar">
+      <span class="section-bar-left hud-label">01 / Mohit Hatkar</span>
+      <span class="section-bar-right hud-label">Overview</span>
+    </div>
+
+    <div class="hero">
+      <h1 class="hero-title reveal">
+        Tools I edit<br>and work <span class="accent-ink">with.</span>
+      </h1>
+
+      <p class="hero-lead reveal">
+        A straightforward list of the video editors I’ve used and the AI tools I spend a lot of time with.
+      </p>
+
+      <div class="btn-row reveal">
+        <a class="btn btn-primary" href="#editing">Video editors</a>
+        <a class="btn btn-secondary invert-block" href="#ai">AI tools</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / EDITING -->
+  <section id="editing" class="tick-host" aria-labelledby="editing-title">
+    <span class="tick tick-tl" aria-hidden="true"></span>
+    <span class="tick tick-tr" aria-hidden="true"></span>
+
+    <div class="section-bar">
+      <span class="section-bar-left hud-label">02 / Editing</span>
+      <span class="section-bar-right hud-label">Video software</span>
+    </div>
+
+    <div class="section-head reveal">
+      <h2 class="section-title" id="editing-title">
+        Video <span class="accent-ink">editors.</span>
+      </h2>
+      <p class="section-sub">
+        Most of my editing happens in Clipchamp and Adobe Express.
+      </p>
+    </div>
+
+    <ol class="grid-hairline grid-2">
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag primary hud-label">Mostly Using</span>
+          <span class="cell-num hud-label">01</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Clipchamp</h3>
+          <p class="cell-desc">My go-to editor alongside Adobe Express for most video edits.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag primary hud-label">Mostly Using</span>
+          <span class="cell-num hud-label">02</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Adobe Express</h3>
+          <p class="cell-desc">Used heavily alongside Clipchamp for quick, clean edits.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">Used</span>
+          <span class="cell-num hud-label">03</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">iMovie</h3>
+          <p class="cell-desc">Simple cuts and straightforward timeline editing.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">Used</span>
+          <span class="cell-num hud-label">04</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Filmcraft</h3>
+          <p class="cell-desc">Part of the editing software I’ve worked with.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 03 / AI TOOLS -->
+  <section id="ai" class="tick-host" aria-labelledby="ai-title">
+    <span class="tick tick-tl" aria-hidden="true"></span>
+    <span class="tick tick-tr" aria-hidden="true"></span>
+
+    <div class="section-bar">
+      <span class="section-bar-left hud-label">03 / AI Tools</span>
+      <span class="section-bar-right hud-label">Used a lot</span>
+    </div>
+
+    <div class="section-head reveal">
+      <h2 class="section-title" id="ai-title">
+        AI I use <span class="accent-ink">a lot.</span>
+      </h2>
+      <p class="section-sub">
+        The models and workspaces I keep open regularly.
+      </p>
+    </div>
+
+    <ol class="grid-hairline grid-5">
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">AI</span>
+          <span class="cell-num hud-label">01</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Gemini</h3>
+          <p class="cell-desc">Part of my regular day-to-day AI lineup.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">Workspace</span>
+          <span class="cell-num hud-label">02</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Google AI Studio</h3>
+          <p class="cell-desc">Direct workspace for working closely with Gemini models.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">AI</span>
+          <span class="cell-num hud-label">03</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Claude</h3>
+          <p class="cell-desc">Used heavily alongside Gemini, GPT, and Mistral.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">AI</span>
+          <span class="cell-num hud-label">04</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">GPT</h3>
+          <p class="cell-desc">Frequent part of how I think, write, and explore ideas.</p>
+        </div>
+      </li>
+
+      <li class="cell reveal">
+        <div class="cell-top">
+          <span class="cell-tag hud-label">AI</span>
+          <span class="cell-num hud-label">05</span>
+        </div>
+        <div class="cell-body">
+          <h3 class="cell-title">Mistral</h3>
+          <p class="cell-desc">Rounds out the AI models I reach for often.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 04 / CONTACT -->
+  <section id="contact" class="tick-host" aria-labelledby="contact-title">
+    <span class="tick tick-tl" aria-hidden="true"></span>
+    <span class="tick tick-tr" aria-hidden="true"></span>
+
+    <div class="section-bar">
+      <span class="section-bar-left hud-label">04 / Contact</span>
+      <span class="section-bar-right hud-label">Direct</span>
+    </div>
+
+    <div class="section-head reveal">
+      <h2 class="section-title" id="contact-title">
+        Say hello<span class="accent-ink">.</span>
+      </h2>
+      <p class="section-sub">
+        Reach out anytime through either link.
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <a class="contact-card reveal" href="https://www.linkedin.com/in/mohit-hatkar-33a149438/" target="_blank" rel="noopener">
+        <div class="contact-top">
+          <span class="hud-label faint">Profile</span>
+          <span class="hud-label faint">01</span>
+        </div>
+        <div class="contact-bottom">
+          <div>
+            <h3 class="contact-name">LinkedIn</h3>
+          </div>
+          <span class="contact-arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+
+      <a class="contact-card reveal" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hatkarmohit88@gmail.com" target="_blank" rel="noopener">
+        <div class="contact-top">
+          <span class="hud-label faint">Email</span>
+          <span class="hud-label faint">02</span>
+        </div>
+        <div class="contact-bottom">
+          <div>
+            <h3 class="contact-name">Gmail</h3>
+            <p class="contact-meta">hatkarmohit88@gmail.com</p>
+          </div>
+          <span class="contact-arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner hud-label">
+    <span>© 2026 Mohit Hatkar</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  // Theme toggle
+  var toggle = document.getElementById('themeToggle');
+  var sun = document.getElementById('themeIconSun');
+  var moon = document.getElementById('themeIconMoon');
+
+  function getSnowRgb() {
+    return getComputedStyle(root).getPropertyValue('--snow-rgb').trim() || '242, 241, 238';
+  }
+
+  function syncThemeIcons() {
+    var isLight = root.getAttribute('data-theme') === 'light';
+    sun.style.display = isLight ? 'none' : 'block';
+    moon.style.display = isLight ? 'block' : 'none';
+  }
+  syncThemeIcons();
+
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncThemeIcons();
+    snowColor = getSnowRgb();
+  });
+
+  // Mobile menu toggle
+  var menuBtn = document.getElementById('menuToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+
+  menuBtn.addEventListener('click', function () {
+    var open = mobileMenu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Reveal on scroll
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  // Subtle falling particles strictly inside left & right outer gutters
+  var canvas = document.getElementById('gutterSnow');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var snowColor = getSnowRgb();
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (ctx && !prefersReduced) {
+    var w = 0, h = 0, gutterW = 0, dpr = 1;
+    var dots = [];
+    var MAX_FRAME = 1280;
+
+    function spawnDot(side, randomY) {
+      var x = side === 'left'
+        ? Math.random() * gutterW
+        : (w - gutterW) + Math.random() * gutterW;
+      return {
+        side: side,
+        x: x,
+        y: randomY ? Math.random() * h : -8 - Math.random() * 60,
+        r: 1.2 + Math.random() * 1.9,
+        vy: 0.28 + Math.random() * 0.55,
+        drift: (Math.random() - 0.5) * 0.16,
+        alpha: 0.14 + Math.random() * 0.28
+      };
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      gutterW = Math.max(0, (w - MAX_FRAME) / 2);
+      dots = [];
+      if (gutterW > 12) {
+        var perSide = Math.max(10, Math.min(44, Math.floor((gutterW * h) / 7200)));
+        for (var i = 0; i < perSide; i++) {
+          dots.push(spawnDot('left', true));
+          dots.push(spawnDot('right', true));
+        }
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      if (gutterW > 12) {
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i];
+          d.y += d.vy;
+          d.x += d.drift;
+
+          // Keep strictly inside its side gutter
+          if (d.side === 'left') {
+            if (d.x < 2) d.x = 2;
+            if (d.x > gutterW - 2) d.x = gutterW - 2;
+          } else {
+            if (d.x < w - gutterW + 2) d.x = w - gutterW + 2;
+            if (d.x > w - 2) d.x = w - 2;
+          }
+
+          if (d.y - d.r > h) {
+            dots[i] = spawnDot(d.side, false);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + snowColor + ', ' + d.alpha.toFixed(3) + ')';
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
